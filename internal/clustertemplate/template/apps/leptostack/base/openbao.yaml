@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: infra-config
   sourceRef:
@@ -27,7 +27,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: openbao
   sourceRef:
@@ -48,7 +48,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: openbao-init
   sourceRef:
@@ -69,7 +69,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: openbao-post
     - name: keycloak-post
@@ -96,7 +96,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: openbao-oidc-client
   sourceRef:

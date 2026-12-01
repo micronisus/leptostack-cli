@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: pgcluster
   sourceRef:
@@ -27,7 +27,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 720m0s
-  timeout: 10m
+  timeout: 30m
   dependsOn:
     - name: hoppscotch-pre
   sourceRef:
