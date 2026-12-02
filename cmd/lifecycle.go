@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -318,7 +319,7 @@ func newDeleteCmd(app *cli.App) *cobra.Command {
 }
 
 func newDeleteClusterCmd(app *cli.App) *cobra.Command {
-	var force bool
+	var force, removeConfig bool
 	c := &cobra.Command{
 		Use:   "cluster <name>",
 		Short: "Delete the named cluster",
@@ -337,7 +338,11 @@ func newDeleteClusterCmd(app *cli.App) *cobra.Command {
 			if force {
 				app.Flags.Yes = true
 			}
-			ok, err := app.Confirm(fmt.Sprintf("This will delete the %s cluster '%s'. Are you sure?", r.Provider, r.ClusterName))
+			prompt := fmt.Sprintf("This will delete the %s cluster '%s'. Are you sure?", r.Provider, r.ClusterName)
+			if removeConfig {
+				prompt = fmt.Sprintf("This will delete the %s cluster '%s' and remove its configuration. Are you sure?", r.Provider, r.ClusterName)
+			}
+			ok, err := app.Confirm(prompt)
 			if err != nil {
 				return err
 			}
@@ -347,11 +352,54 @@ func newDeleteClusterCmd(app *cli.App) *cobra.Command {
 			}
 
 			provider := providers.New(providerDeps(app, r))
-			return provider.Delete(ctx)
+			if err := provider.Delete(ctx); err != nil {
+				return err
+			}
+			if !removeConfig {
+				return nil
+			}
+			if err := removeClusterConfig(app, r.Name); err != nil {
+				return err
+			}
+			app.IO.Errf("Removed cluster %q from the configuration.\n", r.Name)
+			return nil
 		},
 	}
 	c.Flags().BoolVar(&force, "force", false, "Skip the confirmation prompt")
+	c.Flags().BoolVar(&removeConfig, "remove-config", false, "Also remove the cluster's configuration entry")
 	return c
+}
+
+// removeClusterConfig deletes a cluster's entry from the configuration file. When
+// the deleted cluster was the current context, it selects another configured
+// cluster so the remaining configuration still validates; with no clusters left
+// the current context is cleared.
+func removeClusterConfig(app *cli.App, name string) error {
+	cfg, err := app.Config()
+	if err != nil {
+		return err
+	}
+	delete(cfg.Clusters, name)
+	if cfg.CurrentContext == name {
+		cfg.CurrentContext = firstClusterName(cfg)
+	}
+	if err := cfg.Save(); err != nil {
+		return cli.MapConfigError(err)
+	}
+	app.Invalidate()
+	return nil
+}
+
+func firstClusterName(cfg *config.Config) string {
+	names := make([]string, 0, len(cfg.Clusters))
+	for name := range cfg.Clusters {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	if len(names) == 0 {
+		return ""
+	}
+	return names[0]
 }
 
 func newBootstrapCmd(app *cli.App) *cobra.Command {

@@ -118,7 +118,7 @@ Two rules define the command surface:
 
 2. **Cluster lifecycle** uses bare verbs (`start`, `stop`, `restart`, `status`,
    `connect`), acting on the selected cluster; `delete cluster <name>` removes the
-   named one.
+   named one, and `--remove-config` also drops its configuration entry.
 
 Lists are plural, single objects singular, all lowercase. Command names contain
 hyphens only where already established (`port-forward`).
@@ -485,7 +485,9 @@ preferences:
   name that already exists and, interactively, asks for a new one. `-c/--cluster`
   is not applicable to `config init`. `config set`/`unset` target the `-c/--cluster`
   cluster for the cluster-scoped sections, falling back to the current-context
-  cluster. `delete cluster <name>` takes the cluster name as an argument;
+  cluster. `delete cluster <name>` takes the cluster name as an argument and
+  keeps the configuration by default; add `--remove-config` to remove the
+  cluster's entry (switching `current-context` to a remaining cluster, if any).
   `-c/--cluster` is not applicable there either.
 
 ## Migrating from the shell CLI
