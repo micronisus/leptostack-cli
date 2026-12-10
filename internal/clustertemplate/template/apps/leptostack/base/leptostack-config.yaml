@@ -5,6 +5,8 @@ kind: ConfigMap
 metadata:
   name: leptostack-config
   namespace: flux-system
+  labels:
+    reconcile.fluxcd.io/watch: Enabled
 data:
   cluster_name: local
   leptostack_domain: minikube.test
