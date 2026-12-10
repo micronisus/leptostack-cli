@@ -8,7 +8,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: leptostack-base
-  serviceAccountName: kustomize-controller
   path: ./infrastructure/cert-manager
   prune: false
   wait: true

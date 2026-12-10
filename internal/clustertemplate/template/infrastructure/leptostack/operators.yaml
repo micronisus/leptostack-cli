@@ -10,7 +10,6 @@ spec:
   sourceRef:
     kind: GitRepository
     name: leptostack-base
-  serviceAccountName: kustomize-controller
   path: ./infrastructure/operators
   prune: false
   wait: true
