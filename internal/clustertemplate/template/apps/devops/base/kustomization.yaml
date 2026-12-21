@@ -9,3 +9,4 @@ resources:
   - taiga.yaml
   - zammad.yaml
   - hoppscotch.yaml
+  - temporal.yaml
