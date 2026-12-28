@@ -10,3 +10,4 @@ resources:
   - zammad.yaml
   - hoppscotch.yaml
   - temporal.yaml
+  - artifact-keeper.yaml
