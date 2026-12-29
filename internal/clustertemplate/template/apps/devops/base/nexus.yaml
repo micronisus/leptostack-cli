@@ -1,0 +1,50 @@
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: devops-nexus
+  namespace: flux-system
+spec:
+  secretRef:
+    name: registry-creds
+  image: ghcr.io/leptostack/module-devops-nexus
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: devops-nexus-policy
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: devops-nexus
+  filterTags:
+    pattern: '[a-f0-9]+-(?P<ts>[0-9]+)'
+    extract: '$ts'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: module-devops-nexus
+  namespace: flux-system
+spec:
+  interval: 720m0s
+  timeout: 30m
+  dependsOn:
+    - name: leptostack-operator
+    - name: keycloak-post
+  sourceRef:
+    kind: GitRepository
+    name: leptostack-base
+  path: ./leptostack/modules/nexus
+  prune: true
+  wait: true
+  postBuild:
+    substitute:
+      module_name: module-devops-nexus
+    substituteFrom:
+      - kind: ConfigMap
+        name: leptostack-config

@@ -11,3 +11,4 @@ resources:
   - hoppscotch.yaml
   - temporal.yaml
   - artifact-keeper.yaml
+  - nexus.yaml
